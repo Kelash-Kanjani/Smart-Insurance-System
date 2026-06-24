@@ -77,10 +77,18 @@
     </div>
 </aside>
 
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <!-- MAIN -->
 <div class="main">
     <div class="topbar">
-        <span class="topbar-title">{% block topbar_title %}{% endblock %}</span>
+        <div style="display:flex;align-items:center;">
+            <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+            <span class="topbar-title">{% block topbar_title %}{% endblock %}</span>
+        </div>
         <div class="topbar-user">
             <div class="avatar">{{ session.user[0].upper() }}</div>
             <span>{{ session.user }}</span>
@@ -100,5 +108,25 @@
     </div>
 </div>
 
+<script>
+(function(){
+    var sidebar  = document.querySelector('.sidebar');
+    var toggle   = document.getElementById('menuToggle');
+    var overlay  = document.getElementById('sidebarOverlay');
+
+    function openSidebar()  { sidebar.classList.add('open');    overlay.classList.add('active'); }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('active'); }
+
+    if(toggle)  toggle.addEventListener('click', openSidebar);
+    if(overlay) overlay.addEventListener('click', closeSidebar);
+
+    // Close sidebar when a nav link is tapped on mobile
+    document.querySelectorAll('.sidebar-nav a').forEach(function(a){
+        a.addEventListener('click', function(){
+            if(window.innerWidth <= 768) closeSidebar();
+        });
+    });
+})();
+</script>
 </body>
 </html>
