@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login – Smart Health Insurance</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="login-page">
+<div class="login-box">
+
+    <div class="login-logo">
+        <div class="logo-icon">🏥</div>
+        <h2>Smart Health Insurance</h2>
+        <p>Claim Processing & Fraud Detection System</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-danger">⚠️ {{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Role Tabs -->
+    <div class="role-tabs">
+        <div class="role-tab active" onclick="setRole('officer')" id="tab-officer">
+            <span class="tab-icon">🛡️</span>Officer
+        </div>
+        <div class="role-tab" onclick="setRole('hospital')" id="tab-hospital">
+            <span class="tab-icon">🏨</span>Hospital
+        </div>
+        <div class="role-tab" onclick="setRole('policyholder')" id="tab-policyholder">
+            <span class="tab-icon">👤</span>Policyholder
+        </div>
+    </div>
+
+    <form method="POST" id="loginForm">
+        <input type="hidden" name="role" id="roleInput" value="officer">
+
+        <div class="form-group">
+            <label>Employee ID / Hospital Code / Policy Number</label>
+            <input type="text" name="username" class="form-control"
+                   placeholder="Enter your ID or email" required autofocus
+                   id="usernameField">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" class="form-control"
+                   placeholder="Enter password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+            Login →
+        </button>
+    </form>
+
+    <div class="login-hint" id="hintBox">
+        <strong>Officer Demo:</strong> ID <strong>OFC001</strong> / pass <strong>admin123</strong>
+    </div>
+
+    <div style="text-align:center; margin-top:16px; font-size:.8rem; color:var(--muted);">
+        New policyholder?
+        <a href="/register" style="color:var(--primary); font-weight:600;">Create an account →</a>
+    </div>
+
+</div>
+</div>
+
+<script>
+const hints = {
+    officer:       '<strong>Officer Demo:</strong> ID <strong>OFC001</strong> / pass <strong>admin123</strong>',
+    hospital:      '<strong>Hospital Demo:</strong> Code <strong>H001</strong> / pass <strong>hosp123</strong>',
+    policyholder:  '<strong>Policyholder Demo:</strong> Policy <strong>POL-1001</strong> / pass <strong>user123</strong>'
+};
+const placeholders = {
+    officer:       'Employee ID or email',
+    hospital:      'Hospital Code or email',
+    policyholder:  'Policy Number or email'
+};
+
+function setRole(role) {
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + role).classList.add('active');
+    document.getElementById('roleInput').value = role;
+    document.getElementById('hintBox').innerHTML = hints[role];
+    document.getElementById('usernameField').placeholder = placeholders[role];
+}
+
+// Enter key
+document.getElementById('loginForm').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); this.submit(); }
+});
+</script>
+</body>
+</html>

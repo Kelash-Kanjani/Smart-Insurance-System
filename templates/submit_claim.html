@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Submit Claim{% endblock %}
+{% block topbar_title %}Submit Insurance Claim{% endblock %}
+
+{% block content %}
+<div class="flex-between mb-3">
+    <div>
+        <div class="page-title">Submit New Claim</div>
+        <div class="page-sub">Fill in treatment details to submit an insurance claim for a patient.</div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1.6fr 1fr; gap:20px;">
+
+    <div class="card">
+        <div class="card-header"><h3>📋 Claim Details</h3></div>
+        <div class="card-body">
+            <form method="POST" id="claimForm">
+
+                <div class="form-group">
+                    <label>Patient Policy Number *</label>
+                    <input type="text" name="policy_number" id="policyInput"
+                           class="form-control" placeholder="e.g. POL-1001"
+                           required autocomplete="off">
+                    <div id="policyStatus" style="margin-top:6px; font-size:.75rem;"></div>
+                </div>
+
+                <!-- Policy Info Preview -->
+                <div id="policyPreview" style="display:none;"
+                     class="alert alert-success" style="margin-bottom:0;">
+                    <div><strong id="previewName"></strong> — <span id="previewPlan"></span></div>
+                    <div style="font-size:.75rem; margin-top:2px;">
+                        Coverage Limit: PKR <strong id="previewLimit"></strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Treatment / Diagnosis *</label>
+                    <input type="text" name="treatment" class="form-control"
+                           placeholder="e.g. Cardiac Surgery, Dialysis, Fracture Treatment"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Claim Amount (PKR) *</label>
+                    <input type="number" name="claim_amount" id="claimAmount"
+                           class="form-control" placeholder="0"
+                           required min="1" step="1">
+                    <div id="amountWarning" style="margin-top:4px; font-size:.75rem; color:#e65100; display:none;">
+                        ⚠️ Amount exceeds policy coverage limit!
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Supporting Documents (list names)</label>
+                    <input type="text" name="documents" class="form-control"
+                           placeholder="e.g. Lab Report, Discharge Summary, Prescription">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+                    📤 Submit Claim
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- GUIDE -->
+    <div>
+        <div class="card mb-3">
+            <div class="card-header"><h3>📌 Submission Guide</h3></div>
+            <div class="card-body" style="font-size:.8rem; line-height:1.9; color:var(--muted);">
+                <div>✅ Verify policy number before submitting</div>
+                <div>✅ Claim amount must not exceed coverage limit</div>
+                <div>✅ Attach all relevant documents</div>
+                <div>✅ Use specific treatment names</div>
+                <div>⚠️ Claims may be flagged for fraud review</div>
+                <div>⚠️ Vague treatment names increase fraud score</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>🔍 Fraud Scoring Rules</h3></div>
+            <div class="card-body" style="font-size:.78rem; line-height:2; color:var(--muted);">
+                <div>🔸 Claim &gt; 80% of limit → +40 pts</div>
+                <div>🔸 Claim &gt; 100% of limit → +60 pts</div>
+                <div>🔸 Round number amounts → +15 pts</div>
+                <div>🔸 Vague treatment keywords → +20 pts</div>
+                <div>🔸 Hospital &gt;10 claims/month → +10 pts</div>
+                <div style="margin-top:8px; font-weight:700; color:var(--text);">
+                    Score ≥ 60 = 🚨 High Risk
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+let coverageLimit = 0;
+
+// Live policy lookup
+document.getElementById('policyInput').addEventListener('input', async function() {
+    const val = this.value.trim();
+    const preview = document.getElementById('policyPreview');
+    const status  = document.getElementById('policyStatus');
+
+    if (val.length >= 5) {
+        const res  = await fetch('/api/policy/' + val);
+        const data = await res.json();
+
+        if (!data.error) {
+            document.getElementById('previewName').textContent  = data.name;
+            document.getElementById('previewPlan').textContent  = data.plan + ' Plan';
+            document.getElementById('previewLimit').textContent = parseInt(data.coverage_limit).toLocaleString();
+            coverageLimit = data.coverage_limit;
+            preview.style.display = 'block';
+            status.textContent = '';
+            checkAmount();
+        } else {
+            preview.style.display = 'none';
+            status.textContent = '❌ Policy not found';
+            status.style.color = '#c62828';
+            coverageLimit = 0;
+        }
+    } else {
+        preview.style.display = 'none';
+        status.textContent = '';
+        coverageLimit = 0;
+    }
+});
+
+// Amount warning
+document.getElementById('claimAmount').addEventListener('input', checkAmount);
+
+function checkAmount() {
+    const amount  = parseFloat(document.getElementById('claimAmount').value) || 0;
+    const warning = document.getElementById('amountWarning');
+    warning.style.display = (coverageLimit > 0 && amount > coverageLimit) ? 'block' : 'none';
+}
+
+// Enter to submit
+document.getElementById('claimForm').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.target.tagName !== 'SELECT') {
+        e.preventDefault(); this.submit();
+    }
+});
+</script>
+{% endblock %}

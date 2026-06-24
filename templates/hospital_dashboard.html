@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Hospital Dashboard{% endblock %}
+{% block topbar_title %}Hospital Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title">Welcome, {{ session.user }} 🏨</div>
+<div class="page-sub">Manage and track your submitted insurance claims.</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-label">Total Claims</div>
+        <div class="stat-value">{{ total }}</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">{{ pending }}</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Approved</div>
+        <div class="stat-value">{{ approved }}</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-icon">❌</div>
+        <div class="stat-label">Rejected</div>
+        <div class="stat-value">{{ rejected }}</div>
+    </div>
+</div>
+
+<div class="flex gap-2 mb-3">
+    <a href="/hospital/submit_claim" class="btn btn-primary">➕ Submit New Claim</a>
+    <a href="/hospital/verify_policy" class="btn btn-outline">🔍 Verify Policy</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Recent Claims</h3>
+        <a href="/hospital/my_claims" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Claim No.</th>
+                    <th>Policy No.</th>
+                    <th>Treatment</th>
+                    <th>Amount (PKR)</th>
+                    <th>Date</th>
+                    <th>Fraud Risk</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in recent %}
+                <tr>
+                    <td class="fw-bold">{{ c['claim_number'] }}</td>
+                    <td>{{ c['policy_number'] }}</td>
+                    <td>{{ c['treatment'][:25] }}{% if c['treatment']|length > 25 %}...{% endif %}</td>
+                    <td>{{ '{:,.0f}'.format(c['claim_amount']) }}</td>
+                    <td>{{ c['submission_date'] }}</td>
+                    <td><span class="badge badge-{{ c['fraud_flag'].lower() }}">{{ c['fraud_flag'] }}</span></td>
+                    <td><span class="badge badge-{{ c['status'].lower() }}">{{ c['status'] }}</span></td>
+                </tr>
+                {% endfor %}
+                {% if not recent %}
+                <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:24px;">
+                    No claims submitted yet. <a href="/hospital/submit_claim">Submit your first claim →</a>
+                </td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Policyholders{% endblock %}
+{% block topbar_title %}Policyholders{% endblock %}
+
+{% block content %}
+<div class="flex-between mb-3">
+    <div>
+        <div class="page-title">Registered Policyholders</div>
+        <div class="page-sub">All active insurance policy holders in the system.</div>
+    </div>
+    <a href="/officer/add_policyholder" class="btn btn-primary">➕ Add New Policyholder</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Policyholders ({{ data|length }})</h3>
+        <input type="text" id="searchInput" class="form-control"
+               style="width:220px;" placeholder="Search by name or policy no...">
+    </div>
+    <div class="table-wrap">
+        <table id="policyTable">
+            <thead>
+                <tr>
+                    <th>Policy No.</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Plan</th>
+                    <th>Coverage Limit (PKR)</th>
+                    <th>Member Since</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in data %}
+                <tr>
+                    <td class="fw-bold">{{ p['policy_number'] }}</td>
+                    <td>{{ p['name'] }}</td>
+                    <td>{{ p['email'] }}</td>
+                    <td>{{ p['phone'] }}</td>
+                    <td><span class="badge badge-info">{{ p['plan'] }}</span></td>
+                    <td>{{ '{:,.0f}'.format(p['coverage_limit']) }}</td>
+                    <td>{{ p['created_date'] }}</td>
+                    <td>
+                        <a href="/officer/delete_policyholder/{{ p['id'] }}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete policyholder {{ p['name'] }}? This cannot be undone.')">
+                            🗑 Delete
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not data %}
+                <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">
+                    No policyholders yet.
+                    <a href="/officer/add_policyholder">Add the first one →</a>
+                </td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    const val  = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#policyTable tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(val) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

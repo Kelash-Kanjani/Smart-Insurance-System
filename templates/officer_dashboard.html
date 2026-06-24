@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Officer Dashboard{% endblock %}
+{% block topbar_title %}Officer Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title">Welcome back, {{ session.user }} 👋</div>
+<div class="page-sub">Here's the current state of insurance claims across all hospitals.</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-label">Total Claims</div>
+        <div class="stat-value">{{ total }}</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-value">{{ pending }}</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Approved</div>
+        <div class="stat-value">{{ approved }}</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-icon">❌</div>
+        <div class="stat-label">Rejected</div>
+        <div class="stat-value">{{ rejected }}</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-label">High Fraud Risk</div>
+        <div class="stat-value">{{ high_fraud }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-label">Policyholders</div>
+        <div class="stat-value">{{ total_policies }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🏨</div>
+        <div class="stat-label">Hospitals</div>
+        <div class="stat-value">{{ total_hospitals }}</div>
+    </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="flex gap-2 mb-3">
+    <a href="/officer/claims?status=Pending" class="btn btn-primary">⏳ Review Pending Claims</a>
+    <a href="/officer/claims?fraud=High" class="btn btn-danger">🚨 View Fraud Flagged</a>
+    <a href="/officer/audit" class="btn btn-outline">📜 Audit Log</a>
+</div>
+
+<!-- HIGH FRAUD TABLE -->
+<div class="card">
+    <div class="card-header">
+        <h3>🚨 Recently Flagged High-Risk Claims</h3>
+        <a href="/officer/claims?fraud=High" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Claim No.</th>
+                    <th>Policyholder</th>
+                    <th>Hospital</th>
+                    <th>Amount (PKR)</th>
+                    <th>Fraud Score</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in flagged %}
+                <tr>
+                    <td class="fw-bold">{{ c['claim_number'] }}</td>
+                    <td>{{ c['policyholder_name'] }}</td>
+                    <td>{{ c['hospital_name'] }}</td>
+                    <td>{{ '{:,.0f}'.format(c['claim_amount']) }}</td>
+                    <td>
+                        <div style="font-weight:700; color:#c62828;">{{ c['fraud_score'] }}/100</div>
+                        <div class="fraud-meter">
+                            <div class="fraud-meter-fill fill-high" style="width:{{ c['fraud_score'] }}%"></div>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-{{ c['status'].lower() }}">{{ c['status'] }}</span></td>
+                    <td>
+                        {% if c['status'] == 'Pending' %}
+                        <a href="/officer/review/{{ c['claim_number'] }}" class="btn btn-sm btn-primary">Review</a>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not flagged %}
+                <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:24px;">
+                    ✅ No high-risk claims at the moment
+                </td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

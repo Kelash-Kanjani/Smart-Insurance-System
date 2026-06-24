@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}My Claims{% endblock %}
+{% block topbar_title %}My Submitted Claims{% endblock %}
+
+{% block content %}
+<div class="flex-between mb-3">
+    <div>
+        <div class="page-title">All Claims</div>
+        <div class="page-sub">Track the status of all submitted insurance claims.</div>
+    </div>
+    <a href="/hospital/submit_claim" class="btn btn-primary">➕ New Claim</a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Claim No.</th>
+                    <th>Patient Name</th>
+                    <th>Policy No.</th>
+                    <th>Treatment</th>
+                    <th>Amount (PKR)</th>
+                    <th>Date</th>
+                    <th>Fraud Risk</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in claims %}
+                <tr>
+                    <td class="fw-bold">{{ c['claim_number'] }}</td>
+                    <td>{{ c['policyholder_name'] }}</td>
+                    <td>{{ c['policy_number'] }}</td>
+                    <td>{{ c['treatment'][:28] }}{% if c['treatment']|length > 28 %}...{% endif %}</td>
+                    <td>{{ '{:,.0f}'.format(c['claim_amount']) }}</td>
+                    <td>{{ c['submission_date'] }}</td>
+                    <td>
+                        <span class="badge badge-{{ c['fraud_flag'].lower() }}">
+                            {{ c['fraud_flag'] }} ({{ c['fraud_score'] }})
+                        </span>
+                    </td>
+                    <td><span class="badge badge-{{ c['status'].lower() }}">{{ c['status'] }}</span></td>
+                    <td style="font-size:.75rem; color:var(--muted);">
+                        {{ c['officer_notes'][:40] if c['officer_notes'] else '—' }}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not claims %}
+                <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:28px;">
+                    No claims submitted yet. <a href="/hospital/submit_claim">Submit your first claim →</a>
+                </td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register – Smart Health Insurance</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="login-page">
+<div class="login-box" style="max-width:480px;">
+
+    <div class="login-logo">
+        <div class="logo-icon">🏥</div>
+        <h2>Create Your Account</h2>
+        <p>Register for a new health insurance policy</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for msg in messages %}
+        <div class="alert {{ 'alert-success' if 'created' in msg else 'alert-danger' }}">
+            {{ '✅' if 'created' in msg else '⚠️' }} {{ msg }}
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" id="registerForm">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="name" class="form-control"
+                       placeholder="e.g. Ahmed Khan" required autofocus>
+            </div>
+            <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="text" name="phone" class="form-control"
+                       placeholder="e.g. 0300-1234567" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" name="email" class="form-control"
+                   placeholder="your@email.com" required>
+        </div>
+
+        <div class="form-group">
+            <label>Insurance Plan *</label>
+            <select name="plan" class="form-control" id="planSelect" required>
+                <option value="">Select a Plan</option>
+                <option value="Silver">Silver — PKR 250,000 coverage</option>
+                <option value="Gold">Gold — PKR 500,000 coverage</option>
+                <option value="Platinum">Platinum — PKR 1,000,000 coverage</option>
+            </select>
+        </div>
+
+        <!-- Plan info box -->
+        <div id="planInfo" style="display:none; margin-bottom:16px;">
+            <div class="alert alert-info" id="planInfoText"></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Password *</label>
+                <input type="password" name="password" id="passField"
+                       class="form-control" placeholder="Min 6 characters" required>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password *</label>
+                <input type="password" name="confirm" id="confirmField"
+                       class="form-control" placeholder="Repeat password" required>
+            </div>
+        </div>
+
+        <div id="passMatch" style="font-size:.75rem; margin-bottom:12px; display:none;"></div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:14px;">
+            Create My Policy Account →
+        </button>
+
+    </form>
+
+    <div style="text-align:center; font-size:.8rem; color:var(--muted);">
+        Already have an account?
+        <a href="/login" style="color:var(--primary); font-weight:600;">Login here</a>
+    </div>
+
+</div>
+</div>
+
+<script>
+const planDetails = {
+    Silver:   'ℹ️ Silver Plan — PKR 250,000 annual coverage. Best for individuals.',
+    Gold:     'ℹ️ Gold Plan — PKR 500,000 annual coverage. Best for small families.',
+    Platinum: 'ℹ️ Platinum Plan — PKR 1,000,000 annual coverage. Full family protection.',
+};
+
+document.getElementById('planSelect').addEventListener('change', function() {
+    const box  = document.getElementById('planInfo');
+    const text = document.getElementById('planInfoText');
+    if (this.value) {
+        text.textContent = planDetails[this.value];
+        box.style.display = 'block';
+    } else {
+        box.style.display = 'none';
+    }
+});
+
+// Password match indicator
+function checkMatch() {
+    const p = document.getElementById('passField').value;
+    const c = document.getElementById('confirmField').value;
+    const el = document.getElementById('passMatch');
+    if (!c) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    if (p === c) {
+        el.textContent = '✅ Passwords match';
+        el.style.color = 'var(--success)';
+    } else {
+        el.textContent = '❌ Passwords do not match';
+        el.style.color = 'var(--danger)';
+    }
+}
+document.getElementById('passField').addEventListener('input', checkMatch);
+document.getElementById('confirmField').addEventListener('input', checkMatch);
+
+// Enter to submit
+document.getElementById('registerForm').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.target.tagName !== 'SELECT') {
+        e.preventDefault(); this.submit();
+    }
+});
+</script>
+
+</body>
+</html>

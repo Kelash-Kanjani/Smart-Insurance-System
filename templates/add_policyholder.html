@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Add Policyholder{% endblock %}
+{% block topbar_title %}Add New Policyholder{% endblock %}
+
+{% block content %}
+<div class="flex-between mb-3">
+    <div>
+        <div class="page-title">Add New Policyholder</div>
+        <div class="page-sub">Register a new policyholder and assign a plan manually.</div>
+    </div>
+    <a href="/officer/policyholders" class="btn btn-outline">← Back to List</a>
+</div>
+
+<div style="display:grid; grid-template-columns:1.6fr 1fr; gap:20px;">
+
+    <div class="card">
+        <div class="card-header"><h3>👤 Policyholder Details</h3></div>
+        <div class="card-body">
+            <form method="POST" id="addForm">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="name" class="form-control"
+                               placeholder="e.g. Sara Ahmed" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone *</label>
+                        <input type="text" name="phone" class="form-control"
+                               placeholder="0300-1234567" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" name="email" class="form-control"
+                           placeholder="patient@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Insurance Plan *</label>
+                    <select name="plan" class="form-control" id="planSelect" required>
+                        <option value="">Select Plan</option>
+                        <option value="Silver">Silver — PKR 250,000</option>
+                        <option value="Gold">Gold — PKR 500,000</option>
+                        <option value="Platinum">Platinum — PKR 1,000,000</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Set Login Password *</label>
+                    <input type="text" name="password" class="form-control"
+                           placeholder="Policyholder will use this to login" required>
+                    <div style="font-size:.72rem; color:var(--muted); margin-top:4px;">
+                        Share this password with the policyholder after registration.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">➕ Add Policyholder</button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Info panel -->
+    <div>
+        <div class="card mb-3">
+            <div class="card-header"><h3>📋 Plan Summary</h3></div>
+            <div class="card-body" style="font-size:.82rem; line-height:2;">
+                <div id="planDetail" style="color:var(--muted);">
+                    Select a plan to see coverage details.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>ℹ️ What happens next?</h3></div>
+            <div class="card-body" style="font-size:.8rem; color:var(--muted); line-height:1.9;">
+                <div>🔸 A unique Policy Number is auto-generated</div>
+                <div>🔸 Policyholder can login via their Policy No. + password</div>
+                <div>🔸 Hospitals can submit claims on their behalf</div>
+                <div>🔸 Policyholder can track all their claims</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const plans = {
+    Silver:   '🥈 <strong>Silver Plan</strong><br>Coverage: PKR 250,000<br>Best for: Individual',
+    Gold:     '🥇 <strong>Gold Plan</strong><br>Coverage: PKR 500,000<br>Best for: Small family',
+    Platinum: '💎 <strong>Platinum Plan</strong><br>Coverage: PKR 1,000,000<br>Best for: Full family',
+};
+
+document.getElementById('planSelect').addEventListener('change', function() {
+    const el = document.getElementById('planDetail');
+    el.innerHTML = plans[this.value] || 'Select a plan to see coverage details.';
+    el.style.color = this.value ? 'var(--text)' : 'var(--muted)';
+});
+
+document.getElementById('addForm').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.target.tagName !== 'SELECT') {
+        e.preventDefault(); this.submit();
+    }
+});
+</script>
+
+{% endblock %}

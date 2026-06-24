@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Smart Health Insurance{% endblock %} – SHICPFDS</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">🏥</div>
+        <h1>Smart Health Insurance</h1>
+        <p>Claim Processing System</p>
+    </div>
+
+    <nav class="sidebar-nav">
+        {% if session.role == 'officer' %}
+        <span class="nav-section">Overview</span>
+        <a href="/officer/dashboard" class="{{ 'active' if request.path == '/officer/dashboard' }}">
+            <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <span class="nav-section">Claims</span>
+        <a href="/officer/claims" class="{{ 'active' if '/officer/claims' in request.path }}">
+            <span class="nav-icon">📋</span> All Claims
+        </a>
+        <a href="/officer/claims?fraud=High" class="{{ 'active' if 'fraud=High' in request.query_string.decode() }}">
+            <span class="nav-icon">🚨</span> Fraud Flagged
+        </a>
+        <span class="nav-section">Management</span>
+        <a href="/officer/policyholders">
+            <span class="nav-icon">👤</span> Policyholders
+        </a>
+        <a href="/officer/add_policyholder">
+            <span class="nav-icon">➕</span> Add Policyholder
+        </a>
+        <a href="/officer/hospitals">
+            <span class="nav-icon">🏨</span> Hospitals
+        </a>
+        <a href="/officer/audit">
+            <span class="nav-icon">📜</span> Audit Trail
+        </a>
+
+        {% elif session.role == 'hospital' %}
+        <span class="nav-section">Overview</span>
+        <a href="/hospital/dashboard" class="{{ 'active' if request.path == '/hospital/dashboard' }}">
+            <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <span class="nav-section">Claims</span>
+        <a href="/hospital/submit_claim" class="{{ 'active' if 'submit' in request.path }}">
+            <span class="nav-icon">➕</span> Submit Claim
+        </a>
+        <a href="/hospital/my_claims" class="{{ 'active' if 'my_claims' in request.path }}">
+            <span class="nav-icon">📋</span> My Claims
+        </a>
+        <span class="nav-section">Tools</span>
+        <a href="/hospital/verify_policy">
+            <span class="nav-icon">🔍</span> Verify Policy
+        </a>
+
+        {% elif session.role == 'policyholder' %}
+        <span class="nav-section">My Account</span>
+        <a href="/policyholder/dashboard" class="{{ 'active' if request.path == '/policyholder/dashboard' }}">
+            <span class="nav-icon">🏠</span> My Dashboard
+        </a>
+        {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+        Logged in as <strong>{{ session.user }}</strong><br>
+        <span style="font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; opacity:.6">
+            {{ session.role }}
+        </span><br>
+        <a href="/logout" style="font-size:.75rem; margin-top:6px; display:inline-block;">⎋ Logout</a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="topbar">
+        <span class="topbar-title">{% block topbar_title %}{% endblock %}</span>
+        <div class="topbar-user">
+            <div class="avatar">{{ session.user[0].upper() }}</div>
+            <span>{{ session.user }}</span>
+        </div>
+    </div>
+
+    <div class="content">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+            <div class="alert alert-info">ℹ️ {{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+</body>
+</html>

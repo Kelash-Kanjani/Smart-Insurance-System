@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Hospitals{% endblock %}
+{% block topbar_title %}Registered Hospitals{% endblock %}
+
+{% block content %}
+<div class="page-title">Registered Hospitals</div>
+<div class="page-sub">All approved hospitals authorized to submit insurance claims.</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Hospitals ({{ data|length }})</h3>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Hospital Name</th>
+                    <th>City</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in data %}
+                <tr>
+                    <td class="fw-bold">{{ h['hospital_code'] }}</td>
+                    <td>{{ h['name'] }}</td>
+                    <td>{{ h['city'] }}</td>
+                    <td>{{ h['email'] }}</td>
+                    <td>
+                        {% if h['is_approved'] %}
+                        <span class="badge badge-approved">Active</span>
+                        {% else %}
+                        <span class="badge badge-rejected">Suspended</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Verify Policy{% endblock %}
+{% block topbar_title %}Policy Verification{% endblock %}
+
+{% block content %}
+<div class="page-title">🔍 Verify Patient Policy</div>
+<div class="page-sub">Check if a patient's policy is valid and view coverage details before submitting a claim.</div>
+
+<div style="display:grid; grid-template-columns:1fr 1.2fr; gap:20px;">
+
+    <div class="card">
+        <div class="card-header"><h3>Enter Policy Number</h3></div>
+        <div class="card-body">
+            <form method="POST" id="verifyForm">
+                <div class="form-group">
+                    <label>Policy Number</label>
+                    <input type="text" name="policy_number" class="form-control"
+                           placeholder="e.g. POL-1001" required
+                           value="{{ request.form.get('policy_number', '') }}">
+                </div>
+                <button type="submit" class="btn btn-primary">Verify Policy</button>
+            </form>
+        </div>
+    </div>
+
+    {% if policy %}
+    <div class="card">
+        <div class="card-header" style="background:#e8f5e9;">
+            <h3 style="color:#2e7d32;">✅ Policy Found – Active</h3>
+        </div>
+        <div class="card-body">
+            <div class="detail-row">
+                <span class="detail-label">Policy Number</span>
+                <span class="fw-bold">{{ policy['policy_number'] }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Policyholder Name</span>
+                <span>{{ policy['name'] }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Contact</span>
+                <span>{{ policy['phone'] }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Plan</span>
+                <span><span class="badge badge-info">{{ policy['plan'] }}</span></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Coverage Limit</span>
+                <span class="fw-bold">PKR {{ '{:,.0f}'.format(policy['coverage_limit']) }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Member Since</span>
+                <span>{{ policy['created_date'] }}</span>
+            </div>
+            <div class="divider"></div>
+            <a href="/hospital/submit_claim" class="btn btn-primary btn-sm">
+                ➕ Submit Claim for this Patient
+            </a>
+        </div>
+    </div>
+    {% elif request.method == 'POST' %}
+    <div class="card">
+        <div class="card-header" style="background:#fce4ec;">
+            <h3 style="color:#c62828;">❌ Policy Not Found</h3>
+        </div>
+        <div class="card-body" style="color:var(--muted); font-size:.85rem;">
+            The policy number you entered does not exist in the system.
+            Please double-check and try again.
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body" style="color:var(--muted); font-size:.84rem; line-height:1.9; padding:28px;">
+            <div>🔸 Enter the patient's policy number to verify coverage.</div>
+            <div>🔸 Ensures the claim is eligible before submission.</div>
+            <div>🔸 Checks coverage limit and plan type.</div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+document.getElementById('verifyForm').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); this.submit(); }
+});
+</script>
+{% endblock %}

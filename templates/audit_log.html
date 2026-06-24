@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail{% endblock %}
+{% block topbar_title %}Audit Trail{% endblock %}
+
+{% block content %}
+<div class="page-title">📜 Audit Trail</div>
+<div class="page-sub">Complete log of all system actions for compliance and accountability.</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Activity Log ({{ logs|length }} entries)</h3>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Action</th>
+                    <th>Performed By</th>
+                    <th>Claim No.</th>
+                    <th>Timestamp</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="text-muted">{{ log['id'] }}</td>
+                    <td class="fw-bold">{{ log['action'] }}</td>
+                    <td>{{ log['performed_by'] }}</td>
+                    <td>{{ log['claim_number'] or '—' }}</td>
+                    <td style="font-size:.75rem; color:var(--muted);">{{ log['timestamp'] }}</td>
+                    <td style="font-size:.75rem;">{{ log['details'] or '—' }}</td>
+                </tr>
+                {% endfor %}
+                {% if not logs %}
+                <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">
+                    No audit records yet.
+                </td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

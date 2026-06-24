@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}All Claims{% endblock %}
+{% block topbar_title %}Claims Management{% endblock %}
+
+{% block content %}
+<div class="page-title">All Insurance Claims</div>
+<div class="page-sub">Filter, review, and manage submitted claims.</div>
+
+<!-- FILTERS -->
+<div class="card mb-3">
+    <div class="card-body" style="padding:16px 22px;">
+        <form method="GET" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+            <div>
+                <label style="font-size:.75rem; font-weight:600; display:block; margin-bottom:4px;">Status</label>
+                <select name="status" class="form-control" style="width:150px;">
+                    <option value="All" {{ 'selected' if status_filter=='All' }}>All Status</option>
+                    <option value="Pending"  {{ 'selected' if status_filter=='Pending' }}>Pending</option>
+                    <option value="Approved" {{ 'selected' if status_filter=='Approved' }}>Approved</option>
+                    <option value="Rejected" {{ 'selected' if status_filter=='Rejected' }}>Rejected</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-size:.75rem; font-weight:600; display:block; margin-bottom:4px;">Fraud Risk</label>
+                <select name="fraud" class="form-control" style="width:150px;">
+                    <option value="All"    {{ 'selected' if fraud_filter=='All' }}>All Risk</option>
+                    <option value="Low"    {{ 'selected' if fraud_filter=='Low' }}>Low</option>
+                    <option value="Medium" {{ 'selected' if fraud_filter=='Medium' }}>Medium</option>
+                    <option value="High"   {{ 'selected' if fraud_filter=='High' }}>High</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            <a href="/officer/claims" class="btn btn-outline btn-sm">Reset</a>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Claims ({{ claims|length }} results)</h3>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Claim No.</th>
+                    <th>Policyholder</th>
+                    <th>Hospital</th>
+                    <th>Treatment</th>
+                    <th>Amount (PKR)</th>
+                    <th>Date</th>
+                    <th>Fraud</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in claims %}
+                <tr>
+                    <td class="fw-bold">{{ c['claim_number'] }}</td>
+                    <td>{{ c['policyholder_name'] }}</td>
+                    <td>{{ c['hospital_name'] }}</td>
+                    <td>{{ c['treatment'][:30] }}{% if c['treatment']|length > 30 %}...{% endif %}</td>
+                    <td>{{ '{:,.0f}'.format(c['claim_amount']) }}</td>
+                    <td>{{ c['submission_date'] }}</td>
+                    <td>
+                        <span class="badge badge-{{ c['fraud_flag'].lower() }}">
+                            {{ c['fraud_flag'] }} ({{ c['fraud_score'] }})
+                        </span>
+                    </td>
+                    <td><span class="badge badge-{{ c['status'].lower() }}">{{ c['status'] }}</span></td>
+                    <td>
+                        {% if c['status'] == 'Pending' %}
+                        <a href="/officer/review/{{ c['claim_number'] }}" class="btn btn-sm btn-primary">Review</a>
+                        {% else %}
+                        <a href="/officer/review/{{ c['claim_number'] }}" class="btn btn-sm btn-outline">View</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not claims %}
+                <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:28px;">
+                    No claims found for selected filters.
+                </td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.querySelector('select[name="status"]').addEventListener('change', function(){ this.form.submit(); });
+document.querySelector('select[name="fraud"]').addEventListener('change', function(){ this.form.submit(); });
+</script>
+{% endblock %}
